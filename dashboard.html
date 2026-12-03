@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>پنل نمایشگاه | خودرو شرق</title>
+  <meta name="theme-color" content="#0b1324" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <header class="header" id="header">
+    <div class="container header__in">
+      <a href="index.html" class="logo">
+        <span class="logo__mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M6 17l1.5-5h9L18 17M7.5 12l1.5-4h6l1.5 4"/><circle cx="8" cy="17" r="1.6"/><circle cx="16" cy="17" r="1.6"/></svg>
+        </span>
+        <span class="logo__text"><b class="js-site-name"></b><small>پنل نمایشگاه</small></span>
+      </a>
+      <div style="flex:1"></div>
+      <div class="header__actions">
+        <a class="btn btn--ghost btn--sm" href="index.html">بازگشت به سایت</a>
+        <div class="auth-area" id="authArea"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="dash">
+    <div class="container" style="display:grid;grid-template-columns:240px 1fr;gap:24px;">
+      <aside class="dash__side">
+        <div class="dash__who">
+          <span class="auth-avatar" id="sideAvatar">ن</span>
+          <div><b id="sideName">—</b><small id="sideRole">—</small></div>
+        </div>
+        <nav class="dash__nav">
+          <button data-view="overview" class="is-active">نمای کلی</button>
+          <button data-view="cars">آگهی‌های خودرو</button>
+          <button data-view="profile">پروفایل نمایشگاه</button>
+        </nav>
+      </aside>
+
+      <section class="dash__main">
+        <!-- هیچ نمایشگاهی ثبت نشده -->
+        <div class="card-box" id="noShowroomBox" hidden>
+          <h2>هنوز نمایشگاهی برای شما ثبت نشده است</h2>
+          <p class="m-sub">برای ثبت آگهی خودرو و استفاده از استوری، ابتدا مشخصات نمایشگاه خود را وارد کنید. پس از ثبت، درخواست شما برای تایید به مدیر سایت ارسال می‌شود.</p>
+          <form class="form" id="createShowroomForm" novalidate>
+            <label class="full">نام نمایشگاه *<input type="text" name="name" required></label>
+            <label>استان *
+              <select name="province" required>
+                <option value="">انتخاب کنید</option>
+                <option value="razavi">خراسان رضوی</option>
+                <option value="south">خراسان جنوبی</option>
+                <option value="north">خراسان شمالی</option>
+              </select>
+            </label>
+            <label>شهر *<input type="text" name="city" required></label>
+            <label class="full">آدرس / محله<input type="text" name="area"></label>
+            <label>شماره تماس نمایشگاه<input type="tel" name="phone" dir="ltr"></label>
+            <div class="form-msg" id="createShowroomMsg"></div>
+            <button class="btn btn--primary full" type="submit">ثبت درخواست نمایشگاه</button>
+          </form>
+        </div>
+
+        <!-- نمای کلی -->
+        <div data-view-panel="overview">
+          <div class="dash__head"><h1>نمای کلی</h1></div>
+          <div class="stat-row" id="statRow"></div>
+          <div class="card-box" id="pendingNote" hidden>
+            <span class="badge badge--warn">در انتظار تایید</span>
+            <p class="m-sub" style="margin-top:10px;">نمایشگاه شما ثبت شده و منتظر تایید مدیر سایت است. تا تایید نشود، در صفحه اصلی و استوری‌ها نمایش داده نمی‌شود؛ اما می‌توانید از همین حالا آگهی خودرو اضافه کنید.</p>
+          </div>
+        </div>
+
+        <!-- آگهی‌ها -->
+        <div data-view-panel="cars" hidden>
+          <div class="dash__head">
+            <h1>آگهی‌های خودرو</h1>
+            <button class="btn btn--primary btn--sm" id="btnNewCar">+ ثبت خودروی جدید</button>
+          </div>
+          <div class="card-box">
+            <div class="table-wrap">
+              <table class="dtable">
+                <thead><tr>
+                  <th>تصویر</th><th>عنوان</th><th>سال</th><th>کارکرد</th><th>قیمت</th><th>وضعیت</th><th>عملیات</th>
+                </tr></thead>
+                <tbody id="carsBody"></tbody>
+              </table>
+            </div>
+            <p class="empty-box" id="carsEmpty" hidden>هنوز آگهی‌ای ثبت نکرده‌اید.</p>
+          </div>
+        </div>
+
+        <!-- پروفایل نمایشگاه -->
+        <div data-view-panel="profile" hidden>
+          <div class="dash__head"><h1>پروفایل نمایشگاه</h1></div>
+          <div class="card-box">
+            <form class="form" id="profileForm" novalidate>
+              <label class="full">نام نمایشگاه *<input type="text" name="name" required></label>
+              <label>استان *
+                <select name="province" required>
+                  <option value="razavi">خراسان رضوی</option>
+                  <option value="south">خراسان جنوبی</option>
+                  <option value="north">خراسان شمالی</option>
+                </select>
+              </label>
+              <label>شهر *<input type="text" name="city" required></label>
+              <label class="full">آدرس / محله<input type="text" name="area"></label>
+              <label>شماره تماس نمایشگاه<input type="tel" name="phone" dir="ltr"></label>
+              <div class="form-msg" id="profileMsg"></div>
+              <button class="btn btn--primary full" type="submit">ذخیره تغییرات</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- مودال افزودن/ویرایش خودرو -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__box" role="dialog" aria-modal="true">
+      <button class="modal__x" data-close aria-label="بستن">✕</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

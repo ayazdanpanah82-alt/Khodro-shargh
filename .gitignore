@@ -1,0 +1,26 @@
+# ---------- باینری و فایل‌های بیلدشده ----------
+server/server.exe
+server/server.exe~
+server/*.exe
+server/*.exe~
+
+# ---------- لاگ‌ها ----------
+server/*.log
+server/build.log
+
+# ---------- دیتابیس و فایل‌های موقت SQLite ----------
+data/*.db
+data/*.db-shm
+data/*.db-wal
+data/*.db-journal
+
+# ---------- فایل‌های تست/موقت دستی ----------
+server/reg.json
+server/token.txt
+
+# ---------- عکس‌های آپلودشده کاربران (داده‌های اجرایی، نه کد) ----------
+uploads/*
+!uploads/.gitkeep
+
+# ---------- ادیتور ----------
+.vscode/

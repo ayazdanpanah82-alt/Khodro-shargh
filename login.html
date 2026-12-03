@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ورود / ثبت‌نام | خودرو شرق</title>
+  <meta name="theme-color" content="#0b1324" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <header class="header" id="header">
+    <div class="container header__in">
+      <a href="index.html" class="logo">
+        <span class="logo__mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M6 17l1.5-5h9L18 17M7.5 12l1.5-4h6l1.5 4"/><circle cx="8" cy="17" r="1.6"/><circle cx="16" cy="17" r="1.6"/></svg>
+        </span>
+        <span class="logo__text"><b class="js-site-name"></b><small>بازار خودروی خراسان</small></span>
+      </a>
+      <div style="flex:1"></div>
+      <div class="header__actions">
+        <a class="btn btn--ghost btn--sm" href="index.html">بازگشت به سایت</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="panel-page panel-page--narrow">
+    <div class="container">
+      <div class="panel-card">
+        <div class="tabline">
+          <button type="button" data-tab="login" class="is-active">ورود</button>
+          <button type="button" data-tab="register">ثبت‌نام</button>
+        </div>
+
+        <!-- فرم ورود -->
+        <div data-panel="login">
+          <h1>ورود به حساب کاربری</h1>
+          <p class="m-sub">با شماره موبایل و رمز عبور وارد شوید.</p>
+          <form class="form" id="loginForm" novalidate>
+            <label>شماره موبایل *
+              <input type="tel" name="phone" dir="ltr" inputmode="tel" placeholder="09150000000" required>
+            </label>
+            <label>رمز عبور *
+              <input type="password" name="password" required minlength="6">
+            </label>
+            <div class="form-msg" id="loginMsg"></div>
+            <button class="btn btn--primary btn--block" type="submit">ورود</button>
+          </form>
+        </div>
+
+        <!-- فرم ثبت‌نام -->
+        <div data-panel="register" hidden>
+          <h1>ساخت حساب کاربری</h1>
+          <p class="m-sub">برای ثبت آگهی یا ساخت نمایشگاه ابتدا ثبت‌نام کنید.</p>
+          <form class="form" id="registerForm" novalidate>
+            <label>نام و نام خانوادگی *
+              <input type="text" name="name" required>
+            </label>
+            <label>شماره موبایل *
+              <input type="tel" name="phone" dir="ltr" inputmode="tel" placeholder="09150000000" required>
+            </label>
+            <label>رمز عبور *
+              <input type="password" name="password" required minlength="6" placeholder="حداقل ۶ کاراکتر">
+            </label>
+            <label>نوع حساب
+              <div class="role-pick">
+                <label><input type="radio" name="role" value="user" checked><span>خریدار</span></label>
+                <label><input type="radio" name="role" value="showroom"><span>نمایشگاه‌دار</span></label>
+              </div>
+            </label>
+            <div class="form-msg" id="registerMsg"></div>
+            <button class="btn btn--primary btn--block" type="submit">ثبت‌نام</button>
+          </form>
+        </div>
+
+        <p class="panel-foot">با ثبت‌نام، قوانین <span class="js-site-name"></span> را می‌پذیرید.</p>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/api.js"></script>
+  <script>
+    (() => {
+      const $ = (s, el = document) => el.querySelector(s);
+      const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+      $$(".js-site-name").forEach((el) => (el.textContent = SITE.name));
+
+      if (API.isLoggedIn()) {
+        const u = API.getUser();
+        location.href = u && u.role === "admin" ? "admin.html" : "dashboard.html";
+        return;
+      }
+
+      function showTab(name) {
+        $$("[data-tab]").forEach((b) => b.classList.toggle("is-active", b.dataset.tab === name));
+        $$("[data-panel]").forEach((p) => (p.hidden = p.dataset.panel !== name));
+      }
+      $$("[data-tab]").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
+
+      function showMsg(el, text, ok = false) {
+        el.textContent = text;
+        el.classList.remove("form-msg--err", "form-msg--ok");
+        el.classList.add("is-show", ok ? "form-msg--ok" : "form-msg--err");
+      }
+
+      function afterLogin(user) {
+        location.href = user.role === "admin" ? "admin.html" : "dashboard.html";
+      }
+
+      $("#loginForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const f = e.target;
+        if (!f.checkValidity()) { f.reportValidity(); return; }
+        const data = Object.fromEntries(new FormData(f).entries());
+        const msg = $("#loginMsg");
+        msg.classList.remove("is-show");
+        try {
+          const res = await API.login({ phone: data.phone, password: data.password });
+          API.setSession(res.token, res.user);
+          showMsg(msg, "ورود موفق بود...", true);
+          afterLogin(res.user);
+        } catch (err) {
+          showMsg(msg, err.message || "ورود ناموفق بود");
+        }
+      });
+
+      $("#registerForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const f = e.target;
+        if (!f.checkValidity()) { f.reportValidity(); return; }
+        const data = Object.fromEntries(new FormData(f).entries());
+        const msg = $("#registerMsg");
+        msg.classList.remove("is-show");
+        try {
+          const res = await API.register({ name: data.name, phone: data.phone, password: data.password, role: data.role });
+          API.setSession(res.token, res.user);
+          showMsg(msg, "ثبت‌نام موفق بود...", true);
+          afterLogin(res.user);
+        } catch (err) {
+          showMsg(msg, err.message || "ثبت‌نام ناموفق بود");
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
